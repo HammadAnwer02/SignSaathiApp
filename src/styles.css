@@ -1802,7 +1802,8 @@ button:disabled {
   .stage,
   .tab-dictionary .stage,
   .tab-about .stage,
-  .tab-learn .stage {
+  .tab-learn .stage,
+  .tab-learn.in-lesson .stage {
     grid-column: 1;
     grid-row: 1 / 3;
     height: auto;
