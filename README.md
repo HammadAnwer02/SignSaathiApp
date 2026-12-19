@@ -29,6 +29,10 @@ cd ios/App && DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuil
   -derivedDataPath ../DerivedData CODE_SIGNING_ALLOWED=NO build > /tmp/xcodebuild.log 2>&1
 ```
 
+When the project sits in a folder iCloud syncs, such as `~/Documents`, iCloud keeps adding numbered copies
+(`mother 2.bin`) to the generated web folder. Every Xcode build and archive runs `ios/App/drop-icloud-copies.sh`, which
+keeps them out of the app.
+
 Capacitor is held at 8.4.1, the version already in this Mac's Swift package cache, because github.com could not be
 reached when the iOS project was set up. If Xcode can't reach GitHub, add `-skipPackageUpdates` to the command above
 to build from the cache. To move to the latest Capacitor once GitHub is reachable:
