@@ -10,7 +10,7 @@ import { LearnPanel } from './ui/LearnPanel'
 import type { AvatarEngine } from './avatar/engine'
 import { signerById, type SignerId } from './avatar/signers'
 import { loadIndex, type SignIndex } from './signs/data'
-import { buildLexicon, signLabel, translate, type GlossItem } from './text/translate'
+import { buildLexicon, signLabel, textDir, translate, type GlossItem } from './text/translate'
 import { hideSplash, prefs, tap } from './native'
 
 const RECENT_MAX = 5
@@ -332,6 +332,7 @@ export function App() {
             <PracticeView onSettled={cameraSettled} />
             <PracticeBar
               chips={practiceChips}
+              dir={practiceFromSentence ? textDir(sentence.text) : 'ltr'}
               target={practiceTarget}
               active={activeItem}
               disabled={!ready}

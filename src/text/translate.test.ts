@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { SignIndex } from '../signs/data'
-import { buildLexicon, normalise, translate, type GlossItem } from './translate'
+import { buildLexicon, normalise, textDir, translate, type GlossItem } from './translate'
 
 const index = JSON.parse(readFileSync(new URL('../../public/signs/index.json', import.meta.url), 'utf8')) as SignIndex
 const lex = buildLexicon(index)
@@ -18,6 +18,20 @@ describe('normalise', () => {
   })
   it('expands English contractions', () => {
     expect(normalise("I'm here, don't go")).toBe('i am here do not go')
+  })
+})
+
+describe('textDir', () => {
+  it('starts an Urdu sentence at the right and an English one at the left', () => {
+    expect(textDir('میرا دوست خوش ہے')).toBe('rtl')
+    expect(textDir('My mother is a teacher')).toBe('ltr')
+  })
+  it('goes by the first letter in a mixed sentence, past any numbers and punctuation', () => {
+    expect(textDir('میرا نام Sara ہے')).toBe('rtl')
+    expect(textDir('Sara میری دوست ہے')).toBe('ltr')
+    expect(textDir('۲ کتابیں')).toBe('rtl')
+    expect(textDir('"2 books"')).toBe('ltr')
+    expect(textDir('123')).toBe('ltr')
   })
 })
 

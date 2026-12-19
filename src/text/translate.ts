@@ -221,7 +221,13 @@ const FUNCTION_WORDS = new Set([
   'رہی', 'رہے', 'بھی', 'تو', 'ہی', 'اور',
 ])
 
-const isUrdu = (t: string) => /[؀-ۿ]/.test(t)
+export const isUrdu = (t: string) => /[؀-ۿ]/.test(t)
+
+/** The way a sentence reads, going by its first letter, as the text box's dir="auto" does. */
+export function textDir(text: string): 'rtl' | 'ltr' {
+  const first = text.match(/\p{L}/u)
+  return first && isUrdu(first[0]) ? 'rtl' : 'ltr'
+}
 
 function findEntries(key: string, lex: Lexicon, single: boolean): LexEntry[] | null {
   const direct = lex.entries.get(key)

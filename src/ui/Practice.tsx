@@ -6,13 +6,12 @@ import { useCamera, useWakeLock, type CameraState } from './useCamera'
 import { LettersIcon, MirrorIcon, RepeatIcon, StopIcon } from './icons'
 import { SpeedStepper } from './Speed'
 import { isNative, tap } from '../native'
+import { isUrdu } from '../text/translate'
 
 export interface PracticeChip {
   text: string
   spelled: boolean
 }
-
-const isUrdu = (s: string) => /[؀-ۿ]/.test(s)
 
 interface ViewProps {
   /** the camera has settled (on or not), so the first repetition can start */
@@ -73,6 +72,8 @@ const STATUS: Record<Exclude<ReturnType<typeof useCamera>['state'], 'live'>, str
 
 interface BarProps {
   chips: PracticeChip[]
+  /** the way the sentence reads: an Urdu one starts at the right */
+  dir: 'rtl' | 'ltr'
   /** the chip being practised, or -1 for the whole sentence */
   target: number
   /** the chip being signed this moment, or -1 */
@@ -94,16 +95,20 @@ interface BarProps {
 
 /** Takes the tab bar's place while practising: what to practise, then the controls. */
 export function PracticeBar(props: BarProps) {
-  const { chips, target, active, disabled, onChip, onWhole, speed, onSpeed, looping, onPlay, onStop, mirror, onMirror, onDone } = props
+  const { chips, dir, target, active, disabled, onChip, onWhole, speed, onSpeed, looping, onPlay, onStop, mirror, onMirror, onDone } = props
 
   // keep the chip being signed in view as a long sentence plays
   const list = useRef<HTMLOListElement>(null)
   useEffect(() => {
     const row = list.current
-    const chip = row?.querySelector<HTMLElement>('.now, .on')
+    // the word being signed comes first: while the whole sentence plays, its own chip stays on throughout
+    const chip = row?.querySelector<HTMLElement>('.now') ?? row?.querySelector<HTMLElement>('.on')
     if (!row || !chip) return
-    // scroll only the row: scrollIntoView would also nudge the page sideways
-    row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
+    // scroll only the row: scrollIntoView would also nudge the page sideways. Going by where both are on screen
+    // works whichever way the row reads.
+    const r = row.getBoundingClientRect()
+    const c = chip.getBoundingClientRect()
+    row.scrollBy({ left: c.left + c.width / 2 - (r.left + r.width / 2), behavior: 'smooth' })
   }, [active, target])
 
   // one sign on its own needs no picking: the caption already names it
@@ -112,7 +117,7 @@ export function PracticeBar(props: BarProps) {
   return (
     <div className="practice-bar">
       {choice && (
-        <ol className="chips practice-chips" ref={list} aria-label="Signs to practise">
+        <ol className="chips practice-chips" dir={dir} ref={list} aria-label="Signs to practise">
           {onWhole && (
             <li>
               <button className={`chip whole ${target === -1 ? 'on' : ''}`} disabled={disabled}

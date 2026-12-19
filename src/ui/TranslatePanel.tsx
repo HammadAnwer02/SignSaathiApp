@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { GlossItem } from '../text/translate'
+import { isUrdu, textDir, type GlossItem } from '../text/translate'
 import { ClearIcon, LettersIcon, RecentIcon, SendIcon } from './icons'
 import { tap } from '../native'
 
@@ -10,8 +10,6 @@ const EXAMPLES = [
   { text: 'Where is the hospital?', lang: 'en' },
   { text: 'آپ کا نام کیا ہے', lang: 'ur' },
 ]
-
-const isUrdu = (s: string) => /[؀-ۿ]/.test(s)
 
 interface Props {
   ready: boolean
@@ -54,7 +52,7 @@ export function TranslatePanel({ ready, sentence, activeItem, recent, onSubmit, 
       <div className="sentence">
         {sentence ? (
           sentence.items.length ? (
-            <ol className="chips" aria-label="Signs in this sentence">
+            <ol className="chips" dir={textDir(sentence.text)} aria-label="Signs in this sentence">
               {sentence.items.map((it, i) => (
                 <li key={i}>
                   <button
