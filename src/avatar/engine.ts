@@ -11,6 +11,7 @@ import { loadClip, loadIndex } from '../signs/data'
 import { BONE_COUNT, CHEST, NECK, measureRest, toVrm0, type Rest } from './rig'
 import { EXPRESSIONS, Solver, type Motion } from './solver'
 import { Player } from './player'
+import { stageView } from './frame'
 
 export interface PlayRequest {
   id: string
@@ -43,6 +44,8 @@ export class AvatarEngine {
   /** how far buttons over the top of the stage reach down, in px (the stage controls: 8px inset + 44px buttons);
    *  the framing keeps the head clear of them */
   private topClear = 60
+  /** the stage shows the canvas flipped left to right, to be copied like a mirror */
+  private mirrored = false
   onChip?: (chip: number) => void
   onPlaying?: (playing: boolean) => void
   /** a sequence played through to its end (not stopped, not replaced by another) */
@@ -71,6 +74,8 @@ export class AvatarEngine {
 
     this.resizeObs = new ResizeObserver(() => this.resize())
     this.resizeObs.observe(container)
+    // the signer is framed for the stage, which can change size while the canvas around it doesn't
+    if (container.parentElement) this.resizeObs.observe(container.parentElement)
     document.addEventListener('visibilitychange', this.onVisibility)
     this.resize()
     this.loop()
@@ -258,13 +263,33 @@ export class AvatarEngine {
     this.resize()
   }
 
+  /** The canvas can run further past the stage on one side than the other, so flipped it is drawn the other way
+   *  round, for the flip to put the signer back on the stage. Only the drawing changes: no resize. */
+  setMirrored(mirrored: boolean) {
+    if (mirrored === this.mirrored) return
+    this.mirrored = mirrored
+    this.frame()
+  }
+
   private resize() {
     const w = Math.max(1, this.container.clientWidth)
     const h = Math.max(1, this.container.clientHeight)
     this.hiddenStage = this.container.clientHeight < 8
     this.syncRunning()
     this.renderer.setSize(w, h, false)
-    this.camera.aspect = w / h
+    this.frame()
+  }
+
+  private frame() {
+    const w = Math.max(1, this.container.clientWidth)
+    const h = Math.max(1, this.container.clientHeight)
+    // Frame the signer for the stage (the canvas's positioned parent). The canvas may run on past it at the sides,
+    // so a hand reaching out isn't cut off in mid-air: there it shows the stage's view carried on.
+    const stage = this.container.offsetParent
+    const offset = stage instanceof HTMLElement
+      ? stageView({ left: 0, width: stage.clientWidth }, { left: this.container.offsetLeft, width: w }, this.mirrored)
+      : null
+    this.camera.aspect = (offset ? offset.fullWidth : w) / h
     if (this.rest) {
       const r = this.rest
       // interpreter framing: top of the head to the waist, signing space either side of the body
@@ -282,6 +307,8 @@ export class AvatarEngine {
       this.camera.position.set(0, cy, dist)
       this.camera.lookAt(0, cy, 0)
     }
+    if (offset) this.camera.setViewOffset(offset.fullWidth, h, offset.x, 0, offset.width, h)
+    else this.camera.clearViewOffset()
     this.camera.updateProjectionMatrix()
   }
 }

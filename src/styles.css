@@ -202,11 +202,19 @@ button:disabled {
 }
 
 .stage-canvas {
+  /* The signer is framed for the stage, but the canvas runs on to the screen's edges, so a hand reaching out to the
+     side isn't cut off in mid-air where the stage ends. The engine keeps the framing to the stage. */
+  --bleed-l: min(200px, calc(var(--gutter) + max(0px, (100vw - 640px) / 2)));
+  --bleed-r: min(200px, calc(var(--gutter) + max(0px, (100vw - 640px) / 2)));
+  --fade-r: 20px;
   position: absolute;
-  inset: 0;
-  /* the body is cut at the hips: fade it into the page, which also gives the caption a clear ground */
-  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
-  mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
+  inset: 0 calc(-1 * var(--bleed-r)) 0 calc(-1 * var(--bleed-l));
+  /* the body is cut at the hips: fade it into the page, which also gives the caption a clear ground. A hand that
+     gets to the canvas's sides fades out too. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 98%), linear-gradient(to right, transparent, #000 20px, #000 calc(100% - var(--fade-r)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 98%), linear-gradient(to right, transparent, #000 20px, #000 calc(100% - var(--fade-r)), transparent);
+  mask-composite: intersect;
 }
 
 .stage-canvas canvas {
@@ -927,6 +935,13 @@ button:disabled {
   background: var(--surface);
   box-shadow: var(--card-shadow);
   border: 1px solid var(--card-edge);
+}
+
+/* the card frames the signer itself */
+.app.practising .stage .stage-canvas {
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 98%);
 }
 
 .practising .caption {
@@ -1810,6 +1825,19 @@ button:disabled {
     margin: 0 var(--gutter) var(--gutter);
   }
 
+  /* on a phone these tabs fold the stage away; here it stays, and the canvas runs past it */
+  .tab-about .stage,
+  .tab-learn .stage {
+    overflow: visible;
+  }
+
+  /* the canvas runs on to the screen's left edge, and on the right up to the panel, fading out before it */
+  .stage-canvas {
+    --bleed-l: min(200px, calc(var(--gutter) + max(0px, (100vw - 1180px) / 2)));
+    --bleed-r: calc(var(--gutter) + 8px);
+    --fade-r: calc(var(--bleed-r) + 16px);
+  }
+
   .panel {
     grid-column: 2;
     grid-row: 1;
@@ -1843,6 +1871,8 @@ button:disabled {
   .practising .stage {
     grid-row: 1;
     margin: 0 var(--gutter);
+    /* the card clips the signer, even when practice opens from the Learn tab */
+    overflow: hidden;
   }
 }
 

@@ -82,6 +82,10 @@ export function AvatarStage(props: Props) {
     engineRef.current?.setTopClear(practising ? PANEL_TOP_PX : CONTROLS_PX)
   }, [practising])
 
+  useLayoutEffect(() => {
+    engineRef.current?.setMirrored(mirrored)
+  }, [mirrored])
+
   return (
     <section className={`stage ${mirrored ? 'mirrored' : ''}`} aria-label="Signing avatar">
       <div className="stage-canvas" ref={host} />
